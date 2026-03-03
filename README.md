@@ -18,7 +18,6 @@ Built using workflow orchestration and rule-based intelligence, this project sim
 The workflow follows a robust, logically layered orchestration design:
 
 ![Architecture Diagram](docs/architecture-overview.png)
-*(Note: Ensure `docs/architecture-overview.png` is uploaded to your repository)*
 
 ### The 4 Logical Layers
 1. **1️⃣ Data Ingestion Layer**
