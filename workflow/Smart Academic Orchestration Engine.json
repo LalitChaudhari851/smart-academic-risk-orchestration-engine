@@ -1,0 +1,936 @@
+{
+  "name": "Smart Academic Orchestration Engine copy",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -576,
+        -32
+      ],
+      "id": "fd7c72a7-206a-49f7-8ca2-2037d648bc83",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1ifT5T0X0U9ggYCSoTBMkouZkNT9EpcaBacdYYaGLh-4",
+          "mode": "list",
+          "cachedResultName": "Student_Data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ifT5T0X0U9ggYCSoTBMkouZkNT9EpcaBacdYYaGLh-4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 2016235061,
+          "mode": "list",
+          "cachedResultName": "Dummy Student Data Generation",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ifT5T0X0U9ggYCSoTBMkouZkNT9EpcaBacdYYaGLh-4/edit#gid=2016235061"
+        },
+        "options": {
+          "returnFirstMatch": false
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -336,
+        -32
+      ],
+      "id": "1d7e569f-7157-44f9-b9a3-b6810fd8ab75",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "UU3wFOGELMyR4pYH",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f3dafa08-8a42-46fd-8ee3-9911e75b5047",
+              "name": "risk_score",
+              "value": "={{\n(\n  (\n    (100 - Number($json.attendance || 0)) * 0.4 +\n    (Number($json.missed_classes || 0) / 15) * 100 * 0.2 +\n    (100 - Number($json.quiz_score || 0)) * 0.3 +\n    ((30 - Math.min(Number($json.login_days || 0), 30)) / 30) * 100 * 0.1\n  )\n).toFixed(2)\n}}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": "={{ true }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -128,
+        -32
+      ],
+      "id": "3baa82b5-161f-467e-b53f-d93f08321eaa",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "sendTo": "solnixlalitchaudhari@gmail.com",
+        "subject": "⚠ Attendance Compliance Notice – Immediate Attention Required",
+        "message": "=<div style=\"font-family: Arial, sans-serif; background-color: #f4f6f8; padding: 30px;\">\n  <div style=\"max-width: 600px; margin: auto; background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.05);\">\n    \n    <div style=\"background-color: #d32f2f; color: white; padding: 20px; text-align: center;\">\n      <h2 style=\"margin: 0;\">🚨 High Academic Risk Alert</h2>\n    </div>\n\n    <div style=\"padding: 25px; color: #333;\">\n      <p>Dear <strong>{{$json.student_name}}</strong>,</p>\n\n      <p>Your academic performance indicators show a <strong>HIGH RISK</strong> level.</p>\n\n      <ul>\n        <li>Attendance: {{$json.attendance}}%</li>\n        <li>Missed Classes: {{$json.missed_classes}}</li>\n        <li>Quiz Score: {{$json.quiz_score}}</li>\n      </ul>\n\n      <p style=\"color:#d32f2f; font-weight:bold;\">\n        Immediate academic intervention is required.\n      </p>\n\n      <p>Please meet your faculty advisor within 3 working days.</p>\n\n      <hr>\n      <p style=\"font-size:12px;color:#777;\">\n        Smart Academic Risk Monitoring Engine\n      </p>\n    </div>\n  </div>\n</div>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1616,
+        -448
+      ],
+      "id": "92351c95-1b46-4043-945e-609db4970b1b",
+      "name": "Gmail (Urgent Alert)",
+      "webhookId": "3f0b41ab-12ed-4684-a08a-5ceafa42d623",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ZvL9ELFK02tTgVDb",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "solnixlalitchaudhari@gmail.com",
+        "subject": "⚠ Attendance Compliance Notice – Immediate Attention Required",
+        "message": "=<div style=\"font-family: Arial, sans-serif; background-color: #f4f6f8; padding: 30px;\">\n  <div style=\"max-width: 600px; margin: auto; background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.05);\">\n    \n    <!-- Header -->\n    <div style=\"background-color: #f9a825; color: white; padding: 20px; text-align: center;\">\n      <h2 style=\"margin: 0;\">⚠ Attendance Warning Notice</h2>\n    </div>\n\n    <!-- Body -->\n    <div style=\"padding: 25px; color: #333;\">\n      <p>Dear <strong>{{$json.student_name}}</strong>,</p>\n\n      <p>\n        Our Academic Attendance Monitoring System has recorded your current attendance as:\n      </p>\n\n      <div style=\"background-color: #fff8e1; border-left: 5px solid #f9a825; padding: 15px; margin: 20px 0; font-size: 18px;\">\n        <strong>{{$json.attendance}}%</strong> (Minimum Required: 75%)\n      </div>\n\n      <p>\n        Your attendance is below the required threshold. We strongly advise you to attend all upcoming classes to avoid academic penalties.\n      </p>\n\n      <p style=\"font-weight:bold;\">\n        Please ensure your attendance improves above 75% at the earliest.\n      </p>\n\n      <hr style=\"margin: 30px 0; border: none; border-top: 1px solid #eee;\">\n\n      <p style=\"font-size: 12px; color: #777;\">\n        This is an automated reminder generated by the Smart Academic Attendance Monitoring Engine.\n      </p>\n\n    </div>\n  </div>\n</div>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1600,
+        -80
+      ],
+      "id": "9428044c-2a26-4674-a036-ec8dd3a071b4",
+      "name": "Gmail (Warning Mail)",
+      "webhookId": "e54cf716-eb7a-4023-8736-ec45a28c0d87",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ZvL9ELFK02tTgVDb",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1HLbSkW0tsnK--PPvLJ_tgF7so4vbUDYyRAfWOVFARso",
+          "mode": "list",
+          "cachedResultName": "Student_Intervention_Log",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1HLbSkW0tsnK--PPvLJ_tgF7so4vbUDYyRAfWOVFARso/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1HLbSkW0tsnK--PPvLJ_tgF7so4vbUDYyRAfWOVFARso/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "student_name": "={{$json.student_name}}",
+            "attendance": "={{$json.attendance}}",
+            "timestamp": "={{$now}}",
+            "intervention_status": "\"High Risk – Email Sent\"",
+            "risk_level": "={{$json.risk_level}}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "student_name",
+              "displayName": "student_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "attendance",
+              "displayName": "attendance",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "risk_level",
+              "displayName": "risk_level",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "intervention_status",
+              "displayName": "intervention_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1824,
+        -272
+      ],
+      "id": "e10fda12-7259-4466-94d9-84b484659314",
+      "name": "Append row (High Risk Log)",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "UU3wFOGELMyR4pYH",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1HLbSkW0tsnK--PPvLJ_tgF7so4vbUDYyRAfWOVFARso",
+          "mode": "list",
+          "cachedResultName": "Student_Intervention_Log",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1HLbSkW0tsnK--PPvLJ_tgF7so4vbUDYyRAfWOVFARso/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1HLbSkW0tsnK--PPvLJ_tgF7so4vbUDYyRAfWOVFARso/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "student_name": "={{$json.student_name}}",
+            "attendance": "={{$json.attendance}}",
+            "intervention_status": "\"Medium Risk – Email Sent\"",
+            "timestamp": "={{$now}}",
+            "risk_level": "={{$json.risk_level}}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "student_name",
+              "displayName": "student_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "attendance",
+              "displayName": "attendance",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "risk_level",
+              "displayName": "risk_level",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "intervention_status",
+              "displayName": "intervention_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1824,
+        128
+      ],
+      "id": "6dda505c-4697-417c-be8b-50ced028196e",
+      "name": "Append row (Medium Risk Log)",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "UU3wFOGELMyR4pYH",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1HLbSkW0tsnK--PPvLJ_tgF7so4vbUDYyRAfWOVFARso",
+          "mode": "list",
+          "cachedResultName": "Student_Intervention_Log",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1HLbSkW0tsnK--PPvLJ_tgF7so4vbUDYyRAfWOVFARso/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1HLbSkW0tsnK--PPvLJ_tgF7so4vbUDYyRAfWOVFARso/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "student_name": "={{$json.student_name}}",
+            "attendance": "={{$json.attendance}}",
+            "intervention_status": "\"No Risk\"",
+            "timestamp": "={{$now}}",
+            "risk_level": "={{$json.risk_level}}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "student_name",
+              "displayName": "student_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "attendance",
+              "displayName": "attendance",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "risk_level",
+              "displayName": "risk_level",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "intervention_status",
+              "displayName": "intervention_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1824,
+        448
+      ],
+      "id": "a50ea32f-f301-404f-8ab3-223252e0770e",
+      "name": "Append row only (No Email)",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "UU3wFOGELMyR4pYH",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\nlet high = 0;\nlet medium = 0;\nlet safe = 0;\n\nitems.forEach(item => {\n  if (item.json.risk_level === \"HIGH\") high++;\n  else if (item.json.risk_level === \"MEDIUM\") medium++;\n  else if (item.json.risk_level === \"SAFE\") safe++;\n});\n\nconst total = items.length;\n\n// Prevent division by zero\nconst highRiskPercent = total > 0\n  ? Number(((high / total) * 100).toFixed(2))\n  : 0;\n\nreturn [{\n  json: {\n    date: new Date().toISOString().split(\"T\")[0],\n    total_students: total,\n    high_risk: high,\n    medium_risk: medium,\n    safe: safe,\n    high_risk_percentage: highRiskPercent,   // numeric (better for charts)\n    high_risk_display: highRiskPercent + \"%\" // string for sheet display\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        304,
+        -368
+      ],
+      "id": "0dd05079-5ec1-4bfd-b3fa-3cb3c0d4bedf",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1HLbSkW0tsnK--PPvLJ_tgF7so4vbUDYyRAfWOVFARso",
+          "mode": "list",
+          "cachedResultName": "Student_Intervention_Log",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1HLbSkW0tsnK--PPvLJ_tgF7so4vbUDYyRAfWOVFARso/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1HLbSkW0tsnK--PPvLJ_tgF7so4vbUDYyRAfWOVFARso/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "student_name",
+              "lookupValue": "={{$json.student_name}}"
+            }
+          ]
+        },
+        "options": {
+          "returnFirstMatch": true
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        304,
+        -144
+      ],
+      "id": "d3eff1bb-b42f-48ac-b339-ca401c09f969",
+      "name": "Get row(s) in sheet2",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "UU3wFOGELMyR4pYH",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\nif (items.length === 0) {\n  return [];\n}\n\nitems.sort((a, b) => {\n  return new Date(b.json.timestamp) - new Date(a.json.timestamp);\n});\n\nreturn [items[0]];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        464,
+        192
+      ],
+      "id": "5a40c89a-01eb-4a64-b164-ed561efedb12",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\nif (items.length < 2) {\n  return [{\n    json: {\n      ...items[0].json,\n      trend: \"NEW\",\n      escalation: false\n    }\n  }];\n}\n\nitems.sort((a, b) =>\n  new Date(a.json.timestamp) - new Date(b.json.timestamp)\n);\n\nconst previous = items[items.length - 2].json;\nconst current = items[items.length - 1].json;\n\nconst levels = { SAFE: 0, MEDIUM: 1, HIGH: 2 };\n\nlet trend = \"STABLE\";\n\nif (levels[current.risk_level] > levels[previous.risk_level]) {\n  trend = \"INCREASED\";\n} else if (levels[current.risk_level] < levels[previous.risk_level]) {\n  trend = \"IMPROVED\";\n}\n\n// 🔥 Escalation logic\nlet escalation = false;\n\nif (trend === \"INCREASED\" && current.risk_level === \"HIGH\") {\n  escalation = true;\n}\n\nreturn [{\n  json: {\n    ...current,\n    trend,\n    escalation\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        640,
+        -160
+      ],
+      "id": "40beda3e-a618-4472-a38f-bb39f6474536",
+      "name": "Compare Risk Trend"
+    },
+    {
+      "parameters": {
+        "sendTo": "solnixlalitchaudhari@gmail.com",
+        "subject": "Escalation Alert: High Risk Student Attendance Detected",
+        "message": "=<div style=\"font-family: Arial, sans-serif; background-color: #f4f6f8; padding: 30px;\">\n  <div style=\"max-width: 650px; margin: auto; background-color: #ffffff; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.05);\">\n    \n    <div style=\"background-color: #1a237e; color: white; padding: 20px; text-align: center;\">\n      <h2 style=\"margin: 0;\">📊 Academic Risk Escalation Report</h2>\n    </div>\n\n    <div style=\"padding: 25px; color: #333;\">\n      \n      <p><strong>Student Name:</strong> {{$json.student_name}}</p>\n      <p><strong>Attendance:</strong> {{$json.attendance}}%</p>\n      <p><strong>Risk Level:</strong> {{$json.risk_level}}</p>\n      <p><strong>Trend:</strong> {{$json.risk_trend}}</p>\n\n      <p style=\"margin-top:20px;\">\n        The student has entered a high-risk attendance category.\n        Immediate faculty review and intervention is recommended.\n      </p>\n\n      <hr style=\"margin: 30px 0;\">\n\n      <p style=\"font-size:12px;color:#777;\">\n        Smart Academic Orchestration Engine | Escalation System\n      </p>\n\n    </div>\n  </div>\n</div>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        976,
+        -160
+      ],
+      "id": "beb910a5-9b9d-43b3-bec3-251666536cfc",
+      "name": "Escalation: Student High Risk Trend Detected",
+      "webhookId": "3f0b41ab-12ed-4684-a08a-5ceafa42d623",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ZvL9ELFK02tTgVDb",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{$json.escalation}}",
+                    "rightValue": "true",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    },
+                    "id": "b53f86d7-b022-4185-be7c-7197a0d78c73"
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        816,
+        176
+      ],
+      "id": "6ad1c816-7f2a-4958-9044-f9f962a5dae8",
+      "name": "Switch 1 → Escalation"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{$json.risk_level}}",
+                    "rightValue": "HIGH",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "10aeaa10-1de5-4767-83a4-17e1b3c53832"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "aa5f859c-cc77-4fbe-b13e-29ef3576af44",
+                    "leftValue": "={{$json.risk_level}}",
+                    "rightValue": "MEDIUM",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "d7e5c459-8e46-4e3b-b8c0-5af877cab181",
+                    "leftValue": "={{$json.risk_level}}",
+                    "rightValue": "SAFE",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        1168,
+        -32
+      ],
+      "id": "4b9a3504-3a1c-461a-a3b1-071cb42c5069",
+      "name": "Switch 2 → Risk Level Routing"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const attendance = Number($json.attendance || 0);\nconst missed = Number($json.missed_classes || 0);\nconst quiz = Number($json.quiz_score || 0);\nconst login = Number($json.login_days || 0);\n\n// -------- Risk Score Calculation --------\nconst risk_score =\n  (100 - attendance) * 0.4 +\n  (missed / 15) * 100 * 0.2 +\n  (100 - quiz) * 0.3 +\n  ((30 - Math.min(login, 30)) / 30) * 100 * 0.1;\n\nconst score = Number(risk_score.toFixed(2));\n\n// -------- Risk Level Classification --------\nlet risk_level = \"SAFE\";\n\nif (score >= 65) {\n  risk_level = \"HIGH\";\n} else if (score >= 35) {\n  risk_level = \"MEDIUM\";\n}\n\n// -------- Recommended Action --------\nlet recommended_action = \"Stable academic performance\";\n\nif (risk_level === \"HIGH\") {\n  recommended_action = \"Immediate academic intervention required\";\n} else if (risk_level === \"MEDIUM\") {\n  recommended_action = \"Monitor progress and improve engagement\";\n}\n\nreturn {\n  json: {\n    ...$json,\n    risk_score: score,\n    risk_level,\n    recommended_action\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        80,
+        -32
+      ],
+      "id": "61a1c71c-8a1b-427b-8985-b535cdfc5002",
+      "name": "Code in JavaScript2"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1QbZMGO1OdzFPBNpGcPt7Vpnj_mXn_7gTF4bkAmG2c3w",
+          "mode": "list",
+          "cachedResultName": "Risk_Dashboard",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1QbZMGO1OdzFPBNpGcPt7Vpnj_mXn_7gTF4bkAmG2c3w/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1QbZMGO1OdzFPBNpGcPt7Vpnj_mXn_7gTF4bkAmG2c3w/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Total_Students": "={{$json.total_students}}",
+            "High Risk": "={{$json.high_risk}}",
+            "Medium Risk": "={{$json.medium_risk}}",
+            "Safe": "={{$json.safe}}",
+            "% High": "={{$json.high_risk_percentage}}",
+            "date": "={{$json.date}}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "date",
+              "displayName": "date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Total_Students",
+              "displayName": "Total_Students",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "High Risk",
+              "displayName": "High Risk",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Medium Risk",
+              "displayName": "Medium Risk",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Safe",
+              "displayName": "Safe",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "% High",
+              "displayName": "% High",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        640,
+        -448
+      ],
+      "id": "5b49c6c2-dd33-4ce1-a0ed-dbd5dc1b1c06",
+      "name": "weekly_report_to_hod",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "UU3wFOGELMyR4pYH",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail (Urgent Alert)": {
+      "main": [
+        []
+      ]
+    },
+    "Gmail (Warning Mail)": {
+      "main": [
+        []
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "weekly_report_to_hod",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet2": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Compare Risk Trend",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compare Risk Trend": {
+      "main": [
+        [
+          {
+            "node": "Switch 1 → Escalation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch 1 → Escalation": {
+      "main": [
+        [
+          {
+            "node": "Escalation: Student High Risk Trend Detected",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch 2 → Risk Level Routing": {
+      "main": [
+        [
+          {
+            "node": "Append row (High Risk Log)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Gmail (Urgent Alert)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Gmail (Warning Mail)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Append row (Medium Risk Log)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Append row only (No Email)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript2": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get row(s) in sheet2",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Switch 2 → Risk Level Routing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "ea0b2a90-5581-4de8-9888-ff8f6879feb3",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "cb41bc59220ef244bf8337feb51c36c08aa0ebf49c45a3469f77c0557b234ab7"
+  },
+  "id": "vfUgR5P66bZ68lA2",
+  "tags": []
+}
